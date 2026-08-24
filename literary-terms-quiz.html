@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Literary Terms Study Quiz</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --card: #1a2332;
+      --card-hover: #243044;
+      --accent: #5b8def;
+      --accent-soft: #3d5a8a;
+      --text: #e8eef7;
+      --text-muted: #9aabbf;
+      --success: #3ecf8e;
+      --error: #ef5b5b;
+      --border: #2a3a4f;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 1.5rem;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-top: 0.25rem;
+    }
+
+    nav {
+      display: flex;
+      justify-content: center;
+      gap: 0.75rem;
+      padding: 1.25rem 1rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.6rem 1.25rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .nav-btn:hover {
+      background: var(--card-hover);
+    }
+
+    .nav-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 0 1rem 3rem;
+    }
+
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    /* Study Mode */
+    .flashcard-container {
+      perspective: 1000px;
+      margin-bottom: 1.5rem;
+    }
+
+    .flashcard {
+      width: 100%;
+      min-height: 280px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.5s ease;
+      cursor: pointer;
+    }
+
+    .flashcard.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .flashcard-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .flashcard-back {
+      transform: rotateY(180deg);
+    }
+
+    .term-name {
+      font-size: 1.75rem;
+      font-weight: 700;
+      text-align: center;
+      color: var(--accent);
+    }
+
+    .term-hint {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-top: 0.75rem;
+    }
+
+    .definition {
+      font-size: 1.05rem;
+      margin-bottom: 1rem;
+    }
+
+    .use-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .example {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      font-style: italic;
+      border-left: 3px solid var(--accent-soft);
+      padding-left: 0.85rem;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 0.65rem 1.4rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .btn:hover {
+      opacity: 0.9;
+    }
+
+    .btn.secondary {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .progress {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+
+    /* Quiz Mode */
+    .quiz-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .question {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .option {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      text-align: left;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .option:hover:not(:disabled) {
+      background: var(--card-hover);
+      border-color: var(--accent-soft);
+    }
+
+    .option.correct {
+      background: rgba(62, 207, 142, 0.15);
+      border-color: var(--success);
+    }
+
+    .option.incorrect {
+      background: rgba(239, 91, 91, 0.15);
+      border-color: var(--error);
+    }
+
+    .option:disabled {
+      cursor: default;
+    }
+
+    .feedback {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      display: none;
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .feedback.correct {
+      background: rgba(62, 207, 142, 0.12);
+      color: var(--success);
+    }
+
+    .feedback.incorrect {
+      background: rgba(239, 91, 91, 0.12);
+      color: var(--error);
+    }
+
+    .score-bar {
+      text-align: center;
+      margin-bottom: 1rem;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    .results {
+      text-align: center;
+      padding: 2rem 1rem;
+    }
+
+    .results h2 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .results .score-big {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 0.75rem 0;
+    }
+
+    /* List Mode */
+    .term-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .term-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.1rem 1.25rem;
+    }
+
+    .term-item h3 {
+      color: var(--accent);
+      font-size: 1.1rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .term-item p {
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .term-item .ex {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      font-style: italic;
+      margin-top: 0.5rem;
+    }
+
+    @media (max-width: 500px) {
+      header h1 { font-size: 1.35rem; }
+      .term-name { font-size: 1.4rem; }
+      .flashcard { min-height: 320px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Literary Terms Study Quiz</h1>
+    <p>Study definitions, see examples, then test yourself</p>
+  </header>
+
+  <nav>
+    <button class="nav-btn active" data-section="study">Flashcards</button>
+    <button class="nav-btn" data-section="quiz">Quiz</button>
+    <button class="nav-btn" data-section="list">All Terms</button>
+  </nav>
+
+  <main>
+    <!-- STUDY MODE -->
+    <section id="study" class="section active">
+      <div class="progress" id="study-progress">1 / 22</div>
+      <div class="flashcard-container">
+        <div class="flashcard" id="flashcard" onclick="flipCard()">
+          <div class="flashcard-face flashcard-front">
+            <div class="term-name" id="front-term"></div>
+            <div class="term-hint">Tap or click to reveal definition</div>
+          </div>
+          <div class="flashcard-face flashcard-back">
+            <div class="definition" id="back-def"></div>
+            <div class="use-label">Example / Use</div>
+            <div class="example" id="back-ex"></div>
+          </div>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="btn secondary" onclick="prevCard()">← Previous</button>
+        <button class="btn secondary" onclick="flipCard()">Flip</button>
+        <button class="btn" onclick="nextCard()">Next →</button>
+      </div>
+    </section>
+
+    <!-- QUIZ MODE -->
+    <section id="quiz" class="section">
+      <div class="score-bar" id="quiz-score">Score: 0 / 0</div>
+      <div class="quiz-card" id="quiz-card">
+        <div class="question" id="quiz-question"></div>
+        <div class="options" id="quiz-options"></div>
+        <div class="feedback" id="quiz-feedback"></div>
+      </div>
+      <div class="controls">
+        <button class="btn secondary" onclick="startQuiz()">Restart Quiz</button>
+        <button class="btn" id="next-q-btn" onclick="nextQuestion()" style="display:none">Next Question →</button>
+      </div>
+      <div class="results" id="quiz-results" style="display:none">
+        <h2>Quiz Complete!</h2>
+        <div class="score-big" id="final-score"></div>
+        <p id="final-msg"></p>
+        <br>
+        <button class="btn" onclick="startQuiz()">Try Again</button>
+      </div>
+    </section>
+
+    <!-- LIST MODE -->
+    <section id="list" class="section">
+      <div class="term-list" id="term-list"></div>
+    </section>
+  </main>
+
+  <script>
+    const terms = [
+      {
+        term: "Allusion",
+        definition: "An indirect reference to a person, place, event, work of art, or another text that the writer expects the reader to recognize. It is usually not explained.",
+        example: "Calling a difficult task a 'Herculean effort' alludes to the Greek hero Hercules without naming the full myth."
+      },
+      {
+        term: "Analogy",
+        definition: "A comparison between two unlike things that share some similarities, used to explain a complex idea or strengthen an argument.",
+        example: "Explaining how a computer's CPU is like a brain: both process information and make decisions."
+      },
+      {
+        term: "Anecdote",
+        definition: "A short, personal, or interesting story used to illustrate a point, often at the start of a speech or essay.",
+        example: "A speaker begins a talk on persistence by describing failing a math test, practicing for weeks, then acing the next one."
+      },
+      {
+        term: "Asyndeton",
+        definition: "The deliberate omission of conjunctions (and, or, but) between words, phrases, or clauses to create speed, emphasis, or a dramatic rhythm.",
+        example: "“I came, I saw, I conquered.” (Julius Caesar)"
+      },
+      {
+        term: "Simple Sentence",
+        definition: "A sentence with exactly one independent clause (one complete thought). It can still have compound subjects or verbs.",
+        example: "The dog barked. / Marcus and Tia drove to the coast."
+      },
+      {
+        term: "Compound Sentence",
+        definition: "A sentence with two or more independent clauses joined by a coordinating conjunction (FANBOYS) or a semicolon.",
+        example: "The dog barked, and the cat ran. / I don't bake, so I buy bread."
+      },
+      {
+        term: "Complex Sentence",
+        definition: "A sentence with one independent clause and at least one dependent (subordinate) clause.",
+        example: "When the dog barked, the cat ran. / I enjoyed the pie that you bought."
+      },
+      {
+        term: "Compound-Complex Sentence",
+        definition: "A sentence with two or more independent clauses and at least one dependent clause.",
+        example: "When the dog barked, the cat ran, and the bird flew away."
+      },
+      {
+        term: "Cumulative Sentence",
+        definition: "A sentence that begins with the main independent clause and then adds modifying details, phrases, or clauses after it (also called a loose sentence).",
+        example: "She opened the door, breathing hard, her hands shaking, rain dripping from her coat."
+      },
+      {
+        term: "Figurative Language",
+        definition: "Language that uses words or expressions with a meaning different from the literal interpretation to create vivid images, emphasis, or deeper meaning. Includes metaphors, similes, personification, and more.",
+        example: "“That news hit me like a ton of bricks” is figurative; no actual bricks were involved."
+      },
+      {
+        term: "Irony",
+        definition: "A contrast between expectation and reality. Main types: verbal (saying the opposite of what is meant), situational (outcome is the opposite of what was expected), and dramatic (audience knows something a character does not).",
+        example: "A fire station burns down (situational). Saying “Great weather!” during a storm (verbal)."
+      },
+      {
+        term: "Oxymoron",
+        definition: "A figure of speech that pairs two contradictory or opposite words to create a striking or thought-provoking effect.",
+        example: "“Bittersweet,” “deafening silence,” “living dead.”"
+      },
+      {
+        term: "Paradox",
+        definition: "A statement that seems to contradict itself but may contain a deeper truth upon closer look.",
+        example: "“Less is more.” / Orwell’s “War is peace” in 1984."
+      },
+      {
+        term: "Parallelism",
+        definition: "The repetition of similar grammatical structures in a sentence or series of sentences to create balance, rhythm, and emphasis.",
+        example: "“It was the best of times, it was the worst of times…” / “of the people, by the people, for the people.”"
+      },
+      {
+        term: "Periodic Sentence",
+        definition: "A sentence in which the main clause (and the main idea) comes at the end, after a series of introductory phrases or clauses. It builds suspense.",
+        example: "Despite the rain, the wind, and the late hour, she finished the race."
+      },
+      {
+        term: "Satire",
+        definition: "Writing that uses humor, irony, exaggeration, or ridicule to criticize people, institutions, or society and often to push for change.",
+        example: "Jonathan Swift’s “A Modest Proposal” or modern political comedy that mocks government policies."
+      },
+      {
+        term: "Tone",
+        definition: "The author’s attitude toward the subject, characters, or audience, conveyed through word choice, style, imagery, and perspective.",
+        example: "A sarcastic tone in a review, a hopeful tone in a speech, or a melancholic tone in a poem."
+      },
+      {
+        term: "Trope",
+        definition: "A figure of speech that involves a change or twist in the usual meaning of words (as opposed to schemes, which change word order or structure).",
+        example: "Metaphor, simile, hyperbole, metonymy, and synecdoche are common tropes."
+      },
+      {
+        term: "Simile",
+        definition: "A comparison between two unlike things using “like” or “as.”",
+        example: "“Her smile was as bright as the sun.”"
+      },
+      {
+        term: "Metaphor",
+        definition: "A direct comparison that says one thing is another, without using “like” or “as.”",
+        example: "“Time is a thief.” / “The classroom was a zoo.”"
+      },
+      {
+        term: "Hyperbole",
+        definition: "Deliberate exaggeration used for emphasis or effect, not meant to be taken literally.",
+        example: "“I’ve told you a million times.” / “This bag weighs a ton.”"
+      },
+      {
+        term: "Metonymy",
+        definition: "Substituting the name of something with something closely associated with it (but not a part of it).",
+        example: "“The White House announced…” (meaning the President or administration). “The crown” for the monarch."
+      },
+      {
+        term: "Synecdoche",
+        definition: "A type of metonymy that uses a part to represent the whole, or the whole to represent a part.",
+        example: "“All hands on deck” (hands = sailors). “Boots on the ground” (boots = soldiers)."
+      },
+      {
+        term: "Understatement (Litotes)",
+        definition: "Deliberately making something seem less important or severe than it is. Litotes is a form of understatement that uses a negative to affirm a positive.",
+        example: "After a huge success: “Not bad.” / “It’s just a scratch” after a large dent."
+      },
+      {
+        term: "Zeugma (Bonus)",
+        definition: "A figure of speech in which one word (usually a verb or adjective) governs two or more words or phrases in different ways, often creating a witty or surprising effect.",
+        example: "“She broke his car and his heart.” / “He took his hat and his leave.”"
+      }
+    ];
+
+    // Navigation
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.section).classList.add('active');
+        if (btn.dataset.section === 'quiz') startQuiz();
+        if (btn.dataset.section === 'list') renderList();
+      });
+    });
+
+    // Study Mode
+    let currentIndex = 0;
+    let flipped = false;
+
+    function showCard() {
+      const t = terms[currentIndex];
+      document.getElementById('front-term').textContent = t.term;
+      document.getElementById('back-def').textContent = t.definition;
+      document.getElementById('back-ex').textContent = t.example;
+      document.getElementById('study-progress').textContent = `${currentIndex + 1} / ${terms.length}`;
+      const card = document.getElementById('flashcard');
+      card.classList.remove('flipped');
+      flipped = false;
+    }
+
+    function flipCard() {
+      const card = document.getElementById('flashcard');
+      card.classList.toggle('flipped');
+      flipped = !flipped;
+    }
+
+    function nextCard() {
+      currentIndex = (currentIndex + 1) % terms.length;
+      showCard();
+    }
+
+    function prevCard() {
+      currentIndex = (currentIndex - 1 + terms.length) % terms.length;
+      showCard();
+    }
+
+    // Quiz Mode – custom harder questions
+    const quizQuestions = [
+      // Sentence structure questions – all similar options so it's not obvious
+      {
+        question: 'Identify the sentence type:\n\n"The old clock in the hallway struck midnight."',
+        options: ["Simple Sentence", "Compound Sentence", "Complex Sentence", "Compound-Complex Sentence"],
+        correct: "Simple Sentence",
+        explain: "One independent clause only. Even with modifiers, it remains simple."
+      },
+      {
+        question: 'Identify the sentence type:\n\n"The storm rolled in, and the power went out almost immediately."',
+        options: ["Simple Sentence", "Compound Sentence", "Complex Sentence", "Compound-Complex Sentence"],
+        correct: "Compound Sentence",
+        explain: "Two independent clauses joined by a coordinating conjunction (and)."
+      },
+      {
+        question: 'Identify the sentence type:\n\n"Although the exam was difficult, most students finished on time."',
+        options: ["Simple Sentence", "Compound Sentence", "Complex Sentence", "Compound-Complex Sentence"],
+        correct: "Complex Sentence",
+        explain: "One independent clause + one dependent clause beginning with 'Although'."
+      },
+      {
+        question: 'Identify the sentence type:\n\n"When the bell rang, students rushed out, and the hallway filled with noise."',
+        options: ["Simple Sentence", "Compound Sentence", "Complex Sentence", "Compound-Complex Sentence"],
+        correct: "Compound-Complex Sentence",
+        explain: "Two independent clauses + one dependent clause ('When the bell rang')."
+      },
+      {
+        question: 'Identify the sentence type:\n\n"She smiled and waved at the crowd."',
+        options: ["Simple Sentence", "Compound Sentence", "Complex Sentence", "Compound-Complex Sentence"],
+        correct: "Simple Sentence",
+        explain: "Compound verb (smiled and waved) but still only one subject and one independent clause."
+      },
+      {
+        question: 'Identify the sentence type:\n\n"I wanted to leave early; however, the meeting ran late."',
+        options: ["Simple Sentence", "Compound Sentence", "Complex Sentence", "Compound-Complex Sentence"],
+        correct: "Compound Sentence",
+        explain: "Two independent clauses joined by a semicolon and conjunctive adverb."
+      },
+      {
+        question: 'Which best describes this sentence?\n\n"She opened the door, breathing hard, her hands shaking, rain dripping from her coat."',
+        options: ["Periodic Sentence", "Cumulative Sentence", "Complex Sentence", "Compound Sentence"],
+        correct: "Cumulative Sentence",
+        explain: "Main clause comes first, then modifiers pile on afterward (also called a loose sentence)."
+      },
+      {
+        question: 'Which best describes this sentence?\n\n"Despite the rain, the wind, and the late hour, she finished the race."',
+        options: ["Periodic Sentence", "Cumulative Sentence", "Simple Sentence", "Compound Sentence"],
+        correct: "Periodic Sentence",
+        explain: "Main idea is withheld until the end after introductory elements, building suspense."
+      },
+      {
+        question: 'Which best describes this sentence?\n\n"After hours of debate that tested everyone\'s patience, the committee finally voted."',
+        options: ["Periodic Sentence", "Cumulative Sentence", "Compound Sentence", "Simple Sentence"],
+        correct: "Periodic Sentence",
+        explain: "The independent clause arrives at the end; everything before it is introductory."
+      },
+      {
+        question: 'Which best describes this sentence?\n\n"He walked into the room and sat down, ignoring the stares, the whispers, and the sudden silence."',
+        options: ["Periodic Sentence", "Cumulative Sentence", "Complex Sentence", "Compound-Complex Sentence"],
+        correct: "Cumulative Sentence",
+        explain: "Core idea first ('He walked... and sat down'), then additional details accumulate."
+      },
+
+      // Close pairs: oxymoron vs paradox, metonymy vs synecdoche, etc.
+      {
+        question: 'Which term describes pairing two contradictory words for effect, such as "deafening silence"?',
+        options: ["Oxymoron", "Paradox", "Irony", "Understatement (Litotes)"],
+        correct: "Oxymoron",
+        explain: "Oxymoron joins opposite words in a short phrase. A paradox is a full statement that seems self-contradictory."
+      },
+      {
+        question: 'Which term fits a statement that appears self-contradictory yet may hold a deeper truth, such as "Less is more"?',
+        options: ["Oxymoron", "Paradox", "Irony", "Hyperbole"],
+        correct: "Paradox",
+        explain: "Paradox is a seemingly contradictory statement that can reveal truth. Oxymoron is just two opposite words paired."
+      },
+      {
+        question: '“The White House issued a statement.” What device is used here?',
+        options: ["Metonymy", "Synecdoche", "Metaphor", "Allusion"],
+        correct: "Metonymy",
+        explain: "The White House stands for the president/administration by association, not because it is a part of them."
+      },
+      {
+        question: '“All hands on deck!” What device is used here?',
+        options: ["Metonymy", "Synecdoche", "Metaphor", "Hyperbole"],
+        correct: "Synecdoche",
+        explain: "Hands (a part) stand for the whole sailors. Synecdoche is a specific kind of metonymy using part/whole."
+      },
+      {
+        question: '“Boots on the ground” referring to soldiers is an example of:',
+        options: ["Synecdoche", "Metonymy", "Metaphor", "Simile"],
+        correct: "Synecdoche",
+        explain: "Boots (part of the soldier’s equipment) represent the soldiers themselves."
+      },
+      {
+        question: 'Saying “Not bad” after someone does something excellent is an example of:',
+        options: ["Understatement (Litotes)", "Irony", "Oxymoron", "Hyperbole"],
+        correct: "Understatement (Litotes)",
+        explain: "Litotes is a form of understatement that uses a negative to affirm a positive."
+      },
+      {
+        question: '“I’ve told you a million times” is an example of:',
+        options: ["Hyperbole", "Understatement (Litotes)", "Irony", "Paradox"],
+        correct: "Hyperbole",
+        explain: "Deliberate exaggeration not meant to be taken literally."
+      },
+      {
+        question: 'A fire station burning down is an example of which type of irony?',
+        options: ["Situational irony", "Verbal irony", "Dramatic irony", "Sarcasm"],
+        correct: "Situational irony",
+        explain: "The outcome is the opposite of what is expected. Verbal irony is saying the opposite; dramatic irony involves the audience knowing something characters do not."
+      },
+      {
+        question: 'Saying “What lovely weather!” during a thunderstorm is:',
+        options: ["Verbal irony", "Situational irony", "Dramatic irony", "Understatement"],
+        correct: "Verbal irony",
+        explain: "The speaker says the opposite of what is meant."
+      },
+
+      // Other terms with closer distractors
+      {
+        question: 'An indirect reference to a well-known person, event, or work that the reader is expected to recognize is called:',
+        options: ["Allusion", "Analogy", "Anecdote", "Metaphor"],
+        correct: "Allusion",
+        explain: "Allusion points outside the text without explaining the reference."
+      },
+      {
+        question: 'A short personal story used to illustrate a larger point is called:',
+        options: ["Anecdote", "Analogy", "Allusion", "Satire"],
+        correct: "Anecdote",
+        explain: "Anecdotes are brief real or realistic stories that support an argument or idea."
+      },
+      {
+        question: 'A comparison used to explain a complex idea by showing shared qualities between two unlike things is:',
+        options: ["Analogy", "Metaphor", "Simile", "Allusion"],
+        correct: "Analogy",
+        explain: "Analogy explains or persuades by comparing relationships; metaphor and simile are more figurative comparisons."
+      },
+      {
+        question: '“I came, I saw, I conquered” deliberately leaves out conjunctions. This is:',
+        options: ["Asyndeton", "Parallelism", "Zeugma (Bonus)", "Anaphora"],
+        correct: "Asyndeton",
+        explain: "Asyndeton omits conjunctions for speed and emphasis. Parallelism is about similar structure."
+      },
+      {
+        question: '“It was the best of times, it was the worst of times” relies mainly on:',
+        options: ["Parallelism", "Asyndeton", "Oxymoron", "Irony"],
+        correct: "Parallelism",
+        explain: "The repeated grammatical structure creates balance and rhythm."
+      },
+      {
+        question: '“She broke his car and his heart” is an example of:',
+        options: ["Zeugma (Bonus)", "Parallelism", "Asyndeton", "Metaphor"],
+        correct: "Zeugma (Bonus)",
+        explain: "One verb governs two objects in different senses (literal and figurative)."
+      },
+      {
+        question: 'Language that intentionally departs from literal meaning to create vivid images or deeper effect is called:',
+        options: ["Figurative Language", "Tone", "Irony", "Satire"],
+        correct: "Figurative Language",
+        explain: "Figurative language includes metaphors, similes, personification, hyperbole, and more."
+      },
+      {
+        question: 'Writing that uses humor, irony, or exaggeration to criticize people or society is:',
+        options: ["Satire", "Irony", "Tone", "Paradox"],
+        correct: "Satire",
+        explain: "Satire aims to expose or correct flaws, often through ridicule."
+      },
+      {
+        question: 'The author’s attitude toward the subject or audience, shown through word choice and style, is:',
+        options: ["Tone", "Irony", "Satire", "Figurative Language"],
+        correct: "Tone",
+        explain: "Tone is the overall attitude (sarcastic, hopeful, bitter, etc.)."
+      },
+      {
+        question: 'A figure of speech that changes the usual meaning of words (as opposed to changing word order) is generally called a:',
+        options: ["Trope", "Scheme", "Parallelism", "Asyndeton"],
+        correct: "Trope",
+        explain: "Tropes involve meaning shifts (metaphor, metonymy, irony…). Schemes involve structure or arrangement."
+      },
+      {
+        question: '“Her smile was as bright as the sun” is a:',
+        options: ["Simile", "Metaphor", "Hyperbole", "Analogy"],
+        correct: "Simile",
+        explain: "Simile uses “like” or “as.” Metaphor would say “Her smile was the sun.”"
+      },
+      {
+        question: '“Time is a thief” is a:',
+        options: ["Metaphor", "Simile", "Personification", "Hyperbole"],
+        correct: "Metaphor",
+        explain: "It directly states one thing is another without “like” or “as.”"
+      }
+    ];
+
+    let quizOrder = [];
+    let qIndex = 0;
+    let score = 0;
+    let answered = false;
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function startQuiz() {
+      quizOrder = shuffle([...Array(quizQuestions.length).keys()]);
+      qIndex = 0;
+      score = 0;
+      answered = false;
+      document.getElementById('quiz-results').style.display = 'none';
+      document.getElementById('quiz-card').style.display = 'block';
+      document.getElementById('next-q-btn').style.display = 'none';
+      document.getElementById('quiz-score').textContent = `Score: 0 / 0`;
+      showQuestion();
+    }
+
+    function showQuestion() {
+      answered = false;
+      const q = quizQuestions[quizOrder[qIndex]];
+      const options = shuffle([...q.options]);
+
+      document.getElementById('quiz-question').textContent = q.question;
+      const optsDiv = document.getElementById('quiz-options');
+      optsDiv.innerHTML = '';
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'option';
+        btn.textContent = opt;
+        btn.onclick = () => selectAnswer(btn, opt === q.correct, q);
+        optsDiv.appendChild(btn);
+      });
+      document.getElementById('quiz-feedback').className = 'feedback';
+      document.getElementById('quiz-feedback').textContent = '';
+      document.getElementById('next-q-btn').style.display = 'none';
+      document.getElementById('quiz-score').textContent = `Score: ${score} / ${qIndex}`;
+    }
+
+    function selectAnswer(btn, isCorrect, q) {
+      if (answered) return;
+      answered = true;
+      const options = document.querySelectorAll('.option');
+      options.forEach(o => {
+        o.disabled = true;
+        if (o.textContent === q.correct) o.classList.add('correct');
+      });
+      if (!isCorrect) btn.classList.add('incorrect');
+
+      const fb = document.getElementById('quiz-feedback');
+      if (isCorrect) {
+        score++;
+        fb.className = 'feedback show correct';
+        fb.textContent = 'Correct! ' + q.explain;
+      } else {
+        fb.className = 'feedback show incorrect';
+        fb.textContent = `Incorrect. The answer is “${q.correct}.” ${q.explain}`;
+      }
+      document.getElementById('quiz-score').textContent = `Score: ${score} / ${qIndex + 1}`;
+      document.getElementById('next-q-btn').style.display = 'inline-block';
+    }
+
+    function nextQuestion() {
+      qIndex++;
+      if (qIndex >= quizOrder.length) {
+        document.getElementById('quiz-card').style.display = 'none';
+        document.getElementById('next-q-btn').style.display = 'none';
+        const results = document.getElementById('quiz-results');
+        results.style.display = 'block';
+        const total = quizQuestions.length;
+        const pct = Math.round((score / total) * 100);
+        document.getElementById('final-score').textContent = `${score} / ${total} (${pct}%)`;
+        let msg = '';
+        if (pct >= 90) msg = 'Excellent! You’ve mastered these terms.';
+        else if (pct >= 70) msg = 'Good work! Review the ones you missed.';
+        else msg = 'Keep practicing with the flashcards.';
+        document.getElementById('final-msg').textContent = msg;
+      } else {
+        showQuestion();
+      }
+    }
+
+    // List Mode
+    function renderList() {
+      const list = document.getElementById('term-list');
+      list.innerHTML = terms.map(t => `
+        <div class="term-item">
+          <h3>${t.term}</h3>
+          <p>${t.definition}</p>
+          <div class="ex">${t.example}</div>
+        </div>
+      `).join('');
+    }
+
+    // Init
+    showCard();
+  </script>
+</body>
+</html>
+```
